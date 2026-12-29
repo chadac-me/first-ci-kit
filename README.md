@@ -11,4 +11,4 @@ upstream's outputs, pinned in `flake.lock`, and adds `./modules` to every pipeli
 
 Each module is meant to go upstream as its own PR. Once one merges, we bump the input and delete our copy.
 
-Tests: `nix eval .#tests.first-ci-kit-extensions` (prints `true`).
+Tests: `nix eval .#tests.first-ci-kit-extensions` (prints `true`), run by CI on every PR.
