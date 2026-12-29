@@ -1,0 +1,21 @@
+concurrency:
+  cancel-in-progress: true
+  group: ci-${{ github.ref }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - run: test "$(nix eval .#tests.first-ci-kit-extensions)" = true
+      - run: nix flake check
+name: CI
+"on":
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+permissions:
+  contents: read

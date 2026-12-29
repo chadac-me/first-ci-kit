@@ -35,6 +35,10 @@
     },
     "root": {
       "inputs": {
+        "flake-parts": [
+          "upstream",
+          "flake-parts"
+        ],
         "upstream": "upstream"
       }
     },

@@ -1,24 +1,45 @@
 {
   description = "terlar/first-ci-kit plus extension modules, upstreamed piece by piece";
 
-  inputs.upstream.url = "github:terlar/first-ci-kit";
+  inputs = {
+    upstream.url = "github:terlar/first-ci-kit";
+    flake-parts.follows = "upstream/flake-parts";
+  };
 
   outputs =
-    { self, upstream, ... }:
+    inputs@{ self, upstream, ... }:
     let
-      inherit (upstream.inputs.flake-parts.inputs.nixpkgs-lib) lib;
-    in
-    upstream
-    // {
       flakeModules = upstream.flakeModules // {
         default = {
           imports = [ upstream.flakeModules.default ];
           first-ci-kit.pipelineDefaults = ./modules;
         };
       };
-      flakeModule = self.flakeModules.default;
-      tests = (upstream.tests or { }) // {
-        first-ci-kit-extensions = import ./tests { inherit lib upstream; };
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ ];
+
+      imports = [
+        inputs.flake-parts.flakeModules.partitions
+        flakeModules.default
+      ];
+
+      partitionedAttrs = {
+        packages = "dev";
+        legacyPackages = "dev";
+        checks = "dev";
+        tests = "dev";
+      };
+
+      partitions.dev = {
+        extraInputsFlake = ./dev;
+        module.imports = [ ./dev/flake-module.nix ];
+      };
+
+      flake = {
+        inherit flakeModules;
+        inherit (upstream) templates;
+        flakeModule = self.flakeModules.default;
       };
     };
 }
